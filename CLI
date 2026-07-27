@@ -1,0 +1,91 @@
+import random
+from math import gcd
+
+# Check if a number is prime
+def is_prime(n):
+    if n < 2:
+        return False
+    for i in range(2, int(n**0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+# Generate a random prime number
+def generate_prime():
+    while True:
+        num = random.randint(100, 300)
+        if is_prime(num):
+            return num
+
+# Extended Euclidean Algorithm
+def extended_gcd(a, b):
+    if b == 0:
+        return a, 1, 0
+    gcd_val, x1, y1 = extended_gcd(b, a % b)
+    x = y1
+    y = x1 - (a // b) * y1
+    return gcd_val, x, y
+
+# Find modular inverse
+def mod_inverse(e, phi):
+    gcd_val, x, y = extended_gcd(e, phi)
+    if gcd_val != 1:
+        return None
+    return x % phi
+
+# Generate RSA keys
+def generate_keys():
+    p = generate_prime()
+    q = generate_prime()
+
+    while p == q:
+        q = generate_prime()
+
+    n = p * q
+    phi = (p - 1) * (q - 1)
+
+    e = 65537
+    if gcd(e, phi) != 1:
+        e = 3
+        while gcd(e, phi) != 1:
+            e += 2
+
+    d = mod_inverse(e, phi)
+
+    return (e, n), (d, n)
+
+# Encryption function
+def encrypt(public_key, message):
+    e, n = public_key
+    cipher = [pow(ord(char), e, n) for char in message]
+    return cipher
+
+# Decryption function
+def decrypt(private_key, cipher):
+    d, n = private_key
+    plain = ''.join(chr(pow(char, d, n)) for char in cipher)
+    return plain
+
+
+print("=" * 50)
+print("      RSA Encryption and Decryption (CLI)")
+print("=" * 50)
+
+public_key, private_key = generate_keys()
+
+print("\nPublic Key :", public_key)
+print("Private Key:", private_key)
+
+message = input("\nEnter the message to encrypt: ")
+
+cipher_text = encrypt(public_key, message)
+
+print("\nEncrypted Message:")
+print(cipher_text)
+
+decrypted_text = decrypt(private_key, cipher_text)
+
+print("\nDecrypted Message:")
+print(decrypted_text)
+
+print("\nThank you for using RSA Encryption & Decryption!")
